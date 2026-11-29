@@ -2,6 +2,11 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-29 (séparateurs en parallèle)
+- À la demande de Marius : pour plusieurs séparateurs en parallèle, le débourbeur (au moins 100 × DN, NF EN 1825-2, § 6.4 ; séparateurs de même taille en parallèle, § 5, relus) et le stockage des graisses valent pour chaque séparateur ; c'est maintenant écrit partout où ces volumes paraissent : chiffres clés ("Débourbeur par séparateur, au moins"), synthèse ("pour chacun des 2 séparateurs"), note (chiffres clés et conclusion "On retient 2 séparateurs à graisses de taille nominale 20 en parallèle, chacun avec..."), verdict pour un agent (et champ `note_volumes`), contrôle du débourbeur proposé (libellé du champ "Débourbeur proposé, par séparateur", alerte "pour chaque séparateur de TN 15"). Les valeurs ne changent pas. Accord corrigé : "2 × TN 20 proposés : conformes".
+- Test ajouté dans `tests/test_ia.js` (10 tests ; 17 pour le moteur). Vérifié dans la page servie en local : deux séparateurs (chiffres clés, alertes, synthèse, note) et un seul (textes inchangés), console vide. Scripts en `?v=4` (`en1825.js`, `api_ia.js`) et `?v=5` (`bac.js`).
+- Reste à faire : pousser (`dev` puis `main`) avec l'accord de Marius et revérifier en ligne ; essayer la calculette sur une vraie affaire ; relire la note.
+
 ## 2026-11-29 (enregistrer et ouvrir un fichier)
 - Demande de Marius : faire les essais d'enregistrement en fichier puis de réouverture.
 - Aller-retour essayé dans la page servie en local sur quatre projets (exemple ; boucherie avec taille imposée, offre de deux séparateurs, facteurs choisis à la main, implantation extérieure et renseignements de l'affaire ; hôpital avec débit mesuré de 30 l/s, trois séparateurs en parallèle, débit du fabricant et autre équipement ; projet vide) : projet, résultat, champs de l'écran et sauvegarde du navigateur identiques après réouverture. Vrai clic sur Enregistrer : fichier écrit par le navigateur, contenu juste, rouvert à l'identique. Seule la fenêtre de choix de fichier du système n'a pas été pilotée (le fichier est passé au champ par script, même chemin ensuite).
@@ -10,7 +15,7 @@
 - Constaté : un nombre écrit en texte dans un fichier ("500") est bien lu par le moteur ; rien à changer.
 - Poussé avec l'accord de Marius (`dev` puis `main`, da11ba2) et revérifié en ligne : aller-retour identique, fichier de l'Eau froide refusé avec le projet en cours gardé.
 - Vu en ligne, pas encore corrigé : pour plusieurs séparateurs en parallèle, le débourbeur (100 × TN, § 6.4) et le stockage des graisses s'entendent par séparateur, mais le verdict, la page et la note ne le disent pas ("2 séparateurs de TN 25, débourbeur d'au moins 2 500 l") ; et "3 × TN 15 proposés : conforme" devrait s'accorder.
-- Reste à faire : ces deux précisions de rédaction ; essayer la calculette sur une vraie affaire ; relire la note.
+- Reste à faire : ces deux précisions de rédaction (faites dans l'entrée suivante) ; essayer la calculette sur une vraie affaire ; relire la note.
 
 ## 2026-11-29 (mise en ligne)
 - À la demande de Marius ("Crée-le, toi", puis "Oui, pousse") : dépôt public `mamalric/calculette-bac-a-graisse` créé par `gh` (compte `mamalric`, déjà actif), seul, avec sa description ; `main` et `dev` poussées ; GitHub Pages activé depuis `main`, à la racine, quatre minutes après le push, pour espacer les étapes (précaution tirée de l'incident du 2026-11-28 de l'Eau froide). Le compte était de nouveau visible du public avant la création (profil, Hub et Eau froide en ligne).

@@ -148,7 +148,7 @@
     const ret = r.retenu;
     const taille = `${ret.nombre > 1 ? ret.nombre + " séparateurs de " : "séparateur de "}TN ${ret.tn}`;
     const nf = (x, d) => Number(arr(x, d)).toLocaleString("fr-FR");
-    let verdict = `${taille[0].toUpperCase() + taille.slice(1)} (taille calculée ${nf(r.tnCalc, 2)} pour Qs = ${nf(r.qs, 2)} l/s, par ${NOMS_METHODES[r.qsMethode]}), débourbeur d'au moins ${nf(r.volumes.debourbeur_l, 0)} l, tuyaux d'au moins DN ${r.volumes.dnMin}.`;
+    let verdict = `${taille[0].toUpperCase() + taille.slice(1)} (taille calculée ${nf(r.tnCalc, 2)} pour Qs = ${nf(r.qs, 2)} l/s, par ${NOMS_METHODES[r.qsMethode]}), débourbeur d'au moins ${nf(r.volumes.debourbeur_l, 0)} l${ret.nombre > 1 ? " par séparateur" : ""}, tuyaux d'au moins DN ${r.volumes.dnMin}.`;
     if (r.controle) verdict += " " + r.controle.texte;
     const out = {
       conforme: erreurs.length === 0 && hautes.length === 0 && (!r.controle || r.controle.conforme),
@@ -167,6 +167,7 @@
       debourbeur_min_l: Math.round(r.volumes.debourbeur_l), debourbeur_coefficient: r.volumes.debourbeurCoef,
       stockage_graisses_min_l: Math.round(r.volumes.stockage_l),
       dn_min_entree_sortie: r.volumes.dnMin,
+      ...(ret.nombre > 1 ? { note_volumes: `Débourbeur, stockage des graisses et DN valent pour chacun des ${ret.nombre} séparateurs en parallèle (NF EN 1825-2, § 5 et 6.4).` } : {}),
       ...(r.volumes.chambre ? { chambre_construction_tableau2: { surface_m2: arr(r.volumes.chambre.surface_m2, 2), volume_m3: arr(r.volumes.chambre.volume_m3, 2), stockage_m3: arr(r.volumes.chambre.stockage_m3, 2) } } : {}),
       installation: { pente_min: "2 %", denivele_min_m: arr(r.installation.denivele_m, 2), dn_amenee: r.installation.dnAmenee, longueur_stabilisation_min_m: arr(r.installation.stabilisation_m, 2), ventilation_supplementaire: r.installation.eventSupplementaire, vidange: "au moins une fois par mois, de préférence tous les quinze jours, sauf autre prescription (§ 8)" },
       ...(r.controle ? { controle: { conforme: r.controle.conforme, tn_proposee: r.controle.tn, nombre: r.controle.nombre, exige: arr(r.controle.exige, 2), ...(r.controle.debourbeur_l != null ? { debourbeur_l: r.controle.debourbeur_l, debourbeur_exige_l: r.controle.debourbeurExige_l, debourbeur_conforme: r.controle.debourbeurConforme } : {}), texte: r.controle.texte } } : {}),

@@ -71,6 +71,18 @@ const META = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.mode
     assert.strictEqual(r.controle.conforme, false);
     assert.ok(r.alertes.some(a => a.niveau === "haute" && /§ 6\.1/.test(a.ref)));
   });
+  await test("séparateurs en parallèle : volumes dits par séparateur, offre accordée au pluriel", () => {
+    // Qs 30 l/s × fr 1,3 = 39 : 2 séparateurs de TN 20, débourbeur de 2 000 l chacun
+    const r = IA.calculer({ mesure: { qs: 30 }, controle: { tnProposee: 15, nombreProposes: 2, debourbeurPropose: 1000 } }).resume;
+    assert.strictEqual(r.tn_retenue.nombre, 2);
+    assert.ok(/débourbeur d'au moins 2.000 l par séparateur/.test(r.verdict), r.verdict);
+    assert.ok(/chacun des 2 séparateurs/.test(r.note_volumes), r.note_volumes);
+    assert.ok(r.controle.texte.startsWith("2 × TN 15 proposés : insuffisants"), r.controle.texte);
+    assert.ok(r.alertes.some(a => /Débourbeur proposé de 1.000 l par séparateur, moins que les 1.500 l demandés pour chaque séparateur de TN 15/.test(a.texte)));
+    const s = IA.calculer({ mesure: { qs: 30 }, controle: { tnProposee: 20, nombreProposes: 2 } }).resume;
+    assert.ok(s.controle.texte.startsWith("2 × TN 20 proposés : conformes"), s.controle.texte);
+    assert.strictEqual(IA.calculer(IA.exemple()).resume.note_volumes, undefined);
+  });
   await test("schémas : noms préfixés, entrées décrites, exemple aux valeurs admises", () => {
     for (const o of IA.description().outils) assert.ok(/^bac_graisse_[a-z_]+$/.test(o.name) && o.description && o.inputSchema.type === "object", o.name);
     const s = IA.schemaProjet();

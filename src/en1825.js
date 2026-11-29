@@ -260,11 +260,11 @@
       const debP = nombre(ctl.debourbeurPropose);
       const v = { nombre: nP, tn: tnP, capacite: capa, exige, conforme: capa >= exige - EPS, recommandee: TAILLES.includes(tnP) };
       const offre = nP > 1 ? `${nP} × TN ${fr2(tnP)} proposés` : `TN ${fr2(tnP)} proposée`;
-      v.texte = v.conforme ? `${offre} : conforme (taille calculée ${fr2(R.tnCalc)}${imp > 0 ? `, TN ${fr2(imp)} imposée` : ""}).`
+      v.texte = v.conforme ? `${offre} : conforme${nP > 1 ? "s" : ""} (taille calculée ${fr2(R.tnCalc)}${imp > 0 ? `, TN ${fr2(imp)} imposée` : ""}).`
         : `${offre} : insuffisant${nP > 1 ? "s" : "e"}, il faut au moins ${fr2(exige)}${imp > 0 && imp >= R.tnCalc ? " (taille imposée par la collectivité)" : " (taille calculée selon la norme)"}.`;
       if (debP != null) {
         v.debourbeur_l = debP; v.debourbeurExige_l = coefDeb * tnP; v.debourbeurConforme = debP >= coefDeb * tnP - EPS;
-        if (!v.debourbeurConforme) alerte("haute", `Débourbeur proposé de ${fr0(debP)} l, moins que les ${fr0(coefDeb * tnP)} l demandés pour TN ${fr2(tnP)} (${coefDeb} × TN).`, "NF EN 1825-2, § 6.4 ; NF EN 1825-1, § 5.5.4", true);
+        if (!v.debourbeurConforme) alerte("haute", `Débourbeur proposé de ${fr0(debP)} l${nP > 1 ? " par séparateur" : ""}, moins que les ${fr0(coefDeb * tnP)} l demandés pour ${nP > 1 ? "chaque séparateur de " : ""}TN ${fr2(tnP)} (${coefDeb} × TN).`, "NF EN 1825-2, § 6.4 ; NF EN 1825-1, § 5.5.4", true);
       }
       if (!v.conforme) alerte("haute", v.texte, "NF EN 1825-2, § 6.1", true);
       if (!v.recommandee) alerte("info", `TN ${fr2(tnP)} ne fait pas partie des tailles recommandées (1, 2, 4, 7, 10, 15, 20, 25), mais d'autres tailles sont admises.`, "NF EN 1825-1, § 4", true);

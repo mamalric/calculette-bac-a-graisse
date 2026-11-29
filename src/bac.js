@@ -250,6 +250,7 @@
       majResume(); return;
     }
     const f = R.facteurs, ret = R.retenu;
+    const chacun = ret.nombre > 1 ? " par séparateur" : "";   // volumes et DN valent pour chacun des séparateurs en parallèle
     const etat = hautes.length ? "ko" : "ok";
     const pourquoi = ret.origine === "collectivite" ? "taille imposée par la collectivité, plus grande que le calcul"
       : ret.nombre > 1 ? `${ret.nombre} séparateurs en parallèle (§ 5)` : "taille recommandée immédiatement supérieure (§ 6.1)";
@@ -258,8 +259,8 @@
     const ch = [
       [nf2(R.qs), "l/s", `Débit de pointe Qs (${NOMS_M[R.qsMethode]})`],
       [nf2(R.tnCalc), "", "Taille calculée"],
-      [nf(R.volumes.debourbeur_l, 0), "l", `Débourbeur, au moins (${R.volumes.debourbeurCoef} × TN)`],
-      [nf(R.volumes.stockage_l, 0), "l", "Graisses stockées, au moins (40 × TN)"],
+      [nf(R.volumes.debourbeur_l, 0), "l", `Débourbeur${chacun}, au moins (${R.volumes.debourbeurCoef} × TN)`],
+      [nf(R.volumes.stockage_l, 0), "l", `Graisses stockées${chacun}, au moins (40 × TN)`],
       ["DN " + R.volumes.dnMin, "", "Entrée et sortie, au moins"]
     ];
     if (R.installation.denivele_m != null) ch.push([nf(R.installation.denivele_m * 100, 0), "cm", `Dénivelé de l'amenée (2 % sur ${nf(R.installation.longueur_m)} m)`]);
@@ -268,7 +269,7 @@
     $("chiffres").innerHTML = ch.map(([v, u, l]) => `<div class="chiffre"><div class="val">${esc(v)}${u ? `<small>${esc(u)}</small>` : ""}</div><div class="lib">${esc(l)}</div></div>`).join("");
     $("coupe").innerHTML = COUPE.svg(R);
     const al = R.alertes.slice();
-    if (R.controle && R.controle.conforme) al.unshift({ niveau: "ok", texte: R.controle.texte + (R.controle.debourbeurConforme ? ` Débourbeur de ${nf(R.controle.debourbeur_l, 0)} l : conforme.` : ""), ref: "NF EN 1825-2, § 6.1" });
+    if (R.controle && R.controle.conforme) al.unshift({ niveau: "ok", texte: R.controle.texte + (R.controle.debourbeurConforme ? ` Débourbeur de ${nf(R.controle.debourbeur_l, 0)} l${R.controle.nombre > 1 ? " par séparateur" : ""} : conforme.` : ""), ref: "NF EN 1825-2, § 6.1" });
     $("alertes").innerHTML = al.map(a => `<li class="${a.niveau}">${esc(a.texte)}${a.ref ? `<span class="ref">${esc(a.ref)}</span>` : ""}</li>`).join("");
     if (R.qsCandidats.length > 1) {
       $("debits").innerHTML = `<h3>Débits comparés (§ 6.2.1)</h3><table class="res"><thead><tr><th class="g">Méthode</th><th>Qs</th><th></th></tr></thead><tbody>`
@@ -299,12 +300,12 @@
     L.push(`Facteurs : ft ${nf1(f.ft)} ; fd ${nff(f.fd)} ; fr ${nff(f.fr)}`);
     L.push(`Taille calculée : ${nf2(R.qs)} × ${nf1(f.ft)} × ${nff(f.fd)} × ${nff(f.fr)} = ${nf2(R.tnCalc)}`);
     L.push(`Taille nominale retenue : ${tailleTexte(ret)}${ret.origine === "collectivite" ? " (imposée par la collectivité)" : ""}`);
-    L.push(`Débourbeur : au moins ${nf(R.volumes.debourbeur_l, 0)} l ; stockage des graisses : au moins ${nf(R.volumes.stockage_l, 0)} l`);
+    L.push(`Débourbeur : au moins ${nf(R.volumes.debourbeur_l, 0)} l ; stockage des graisses : au moins ${nf(R.volumes.stockage_l, 0)} l${ret.nombre > 1 ? ` ; pour chacun des ${ret.nombre} séparateurs` : ""}`);
     L.push(`Tuyaux d'entrée et de sortie : au moins DN ${R.volumes.dnMin}`);
     const ins = R.installation;
     L.push(`Amenée : pente d'au moins 2 %${ins.denivele_m != null ? ` (${nf(ins.denivele_m * 100, 0)} cm sur ${nf(ins.longueur_m)} m)` : ""}, longueur droite d'au moins ${nf(ins.stabilisation_m)} m avant l'entrée`);
     L.push("Vidange : au moins une fois par mois, de préférence tous les quinze jours, sauf autre prescription (§ 8)");
-    if (R.controle) L.push("", "Contrôle : " + R.controle.texte + (R.controle.debourbeur_l != null ? ` Débourbeur proposé ${nf(R.controle.debourbeur_l, 0)} l pour ${nf(R.controle.debourbeurExige_l, 0)} l demandés : ${R.controle.debourbeurConforme ? "conforme" : "insuffisant"}.` : ""));
+    if (R.controle) L.push("", "Contrôle : " + R.controle.texte + (R.controle.debourbeur_l != null ? ` Débourbeur proposé ${nf(R.controle.debourbeur_l, 0)} l${R.controle.nombre > 1 ? " par séparateur" : ""} pour ${nf(R.controle.debourbeurExige_l, 0)} l demandés : ${R.controle.debourbeurConforme ? "conforme" : "insuffisant"}.` : ""));
     if (R.alertes.length) { L.push("", "Points d'attention :"); R.alertes.forEach(a => L.push(`  - ${a.texte} (${a.ref})`)); }
     return L.join("\n");
   }
@@ -376,7 +377,7 @@
       ? `La taille calculée dépasse la plus grande taille recommandée (TN 25) : ${r.norme.nombre} séparateurs de TN ${r.norme.tn} montés en parallèle, le débit réparti à parts égales (NF EN 1825-2, § 5).`
       : `On retient la taille recommandée immédiatement supérieure, parmi 1, 2, 4, 7, 10, 15, 20 et 25 (NF EN 1825-1, § 4) : **TN ${r.norme.tn}**.`);
     if (ret.origine === "collectivite") n.encadre(`la collectivité impose TN ${nf(ret.tn)}, plus que le calcul : cette taille est retenue.`, "Taille imposée", "info");
-    n.chiffresCles([[nf2(r.qs), "l/s", "Débit de pointe Qs"], [nf2(r.tnCalc), "", "Taille calculée"], [tailleTexte(ret), "", "Taille nominale retenue"], [nf(r.volumes.debourbeur_l, 0), "l", "Débourbeur, au moins"]]);
+    n.chiffresCles([[nf2(r.qs), "l/s", "Débit de pointe Qs"], [nf2(r.tnCalc), "", "Taille calculée"], [tailleTexte(ret), "", "Taille nominale retenue"], [nf(r.volumes.debourbeur_l, 0), "l", ret.nombre > 1 ? "Débourbeur par séparateur, au moins" : "Débourbeur, au moins"]]);
 
     n.titre1("Volumes et raccordements");
     const V = r.volumes, Lv = [
@@ -416,7 +417,7 @@
       n.titre1("Contrôle de la taille proposée");
       const c = r.controle;
       const L = [["Taille proposée", `${c.nombre > 1 ? c.nombre + " × " : ""}TN ${nf(c.tn)}`], ["Taille exigée", `${nf2(c.exige)}${P.controle.tnImposee > 0 && P.controle.tnImposee >= r.tnCalc ? " (imposée par la collectivité)" : " (calculée selon la norme)"}`], ["Verdict", c.conforme ? "**conforme**" : "**insuffisante**"]];
-      if (c.debourbeur_l != null) L.push(["Débourbeur proposé", `${nf(c.debourbeur_l, 0)} l pour ${nf(c.debourbeurExige_l, 0)} l demandés : ${c.debourbeurConforme ? "**conforme**" : "**insuffisant**"}`]);
+      if (c.debourbeur_l != null) L.push(["Débourbeur proposé", `${nf(c.debourbeur_l, 0)} l${c.nombre > 1 ? " par séparateur" : ""} pour ${nf(c.debourbeurExige_l, 0)} l demandés : ${c.debourbeurConforme ? "**conforme**" : "**insuffisant**"}`]);
       n.tableau(["Contrôle", "Valeur"], L, { largeurs: [35, 65] });
       if (!c.recommandee) n.note("Taille hors de la liste recommandée, mais admise (NF EN 1825-1, § 4).");
     }
@@ -429,7 +430,7 @@
     }
 
     n.titre1("Conclusion");
-    n.para(`Le séparateur à graisses retenu est de **${tailleTexte(ret).replace("TN", "taille nominale")}**, avec un débourbeur d'au moins **${nf(V.debourbeur_l, 0)} l**, un stockage des graisses d'au moins **${nf(V.stockage_l, 0)} l** et des tuyaux d'entrée et de sortie d'au moins **DN ${V.dnMin}**. Ces valeurs sont des minimums : le fabricant justifie la taille nominale de son produit (NF EN 1825-1, § 5.5.3) et l'indique sur sa plaque d'identification (§ 6).`);
+    n.para(`${ret.nombre > 1 ? `On retient **${ret.nombre} séparateurs à graisses de taille nominale ${nf(ret.tn)}** en parallèle, chacun avec` : `Le séparateur à graisses retenu est de **${tailleTexte(ret).replace("TN", "taille nominale")}**, avec`} un débourbeur d'au moins **${nf(V.debourbeur_l, 0)} l**, un stockage des graisses d'au moins **${nf(V.stockage_l, 0)} l** et des tuyaux d'entrée et de sortie d'au moins **DN ${V.dnMin}**. Ces valeurs sont des minimums : le fabricant justifie la taille nominale de son produit (NF EN 1825-1, § 5.5.3) et l'indique sur sa plaque d'identification (§ 6).`);
     return n;
   }
 
