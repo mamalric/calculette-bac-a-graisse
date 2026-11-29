@@ -17827,7 +17827,7 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-C-F7E9D2
+C-E3ECE5
 100
 AcDbPolyline
  90
@@ -17883,7 +17883,7 @@ HATCH
 100
 AcDbEntity
   8
-C-F7E9D2
+C-E3ECE5
 100
 AcDbHatch
  10
@@ -17987,7 +17987,7 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-C-C8892A
+C-5B8266
 100
 AcDbPolyline
  90
@@ -18121,7 +18121,7 @@ C-5A4A52
 100
 AcDbText
  10
-1302.1984937238494
+1329.8080334728033
  20
 -935.6986715481172
  30
@@ -18129,7 +18129,7 @@ AcDbText
  40
 7.92
   1
-à essayer : fichier enregistré puis rouvert
+fichier d'un autre outil refusé
   7
 CARTE_ITALIQUE
  72

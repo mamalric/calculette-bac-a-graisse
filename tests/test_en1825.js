@@ -134,6 +134,9 @@ test("taille imposée par la collectivité et contrôle d'une offre (VISA)", () 
   r = E.calculer(Object.assign({}, base, { controle: { tnProposee: 3 } }));
   assert.strictEqual(r.controle.conforme, true);
   assert.strictEqual(r.controle.recommandee, false);
+  assert.ok(r.controle.texte.startsWith("TN 3 proposée : conforme"), r.controle.texte);
+  r = E.calculer(Object.assign({}, base, { controle: { tnProposee: 1, nombreProposes: 2 } }));
+  assert.ok(r.controle.texte.startsWith("2 × TN 1 proposés : insuffisants"), r.controle.texte);
 });
 
 test("installation : dénivelé à 2 %, longueur de stabilisation, évent à plus de 10 m", () => {

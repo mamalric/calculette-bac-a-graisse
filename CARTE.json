@@ -285,12 +285,12 @@
    "y": 880.0,
    "l": 240.0,
    "h": 80.0,
-   "etat": "en_cours",
+   "etat": "fait",
    "titre": "Enregistrer, ouvrir",
    "texte": [
     "fichier .json et navigateur"
    ],
-   "note": "à essayer : fichier enregistré puis rouvert"
+   "note": "fichier d'un autre outil refusé"
   },
   {
    "id": "d1",

@@ -21,9 +21,10 @@
   function normaliser(p) {
     const v = IA.projetVide();
     p = p && typeof p === "object" ? p : {};
-    for (const k of ["etablissement", "mesure", "conditions", "controle", "installation"]) Object.assign(v[k], p[k] || {});
+    const objet = x => x && typeof x === "object" && !Array.isArray(x);
+    for (const k of ["etablissement", "mesure", "conditions", "controle", "installation"]) if (objet(p[k])) Object.assign(v[k], p[k]);
     v.appareils = { actif: !!(p.appareils && p.appareils.actif), lignes: p.appareils && Array.isArray(p.appareils.lignes) ? nettoyer(p.appareils.lignes.map(l => Object.assign({}, l))) : [] };
-    v.affaire = Object.assign({}, p.affaire || {});
+    v.affaire = objet(p.affaire) ? Object.assign({}, p.affaire) : {};
     if (p.projet && !v.affaire.projet) v.affaire.projet = p.projet;
     v.projet = v.affaire.projet || "";
     NOTE_B27.affaireParDefaut(v.affaire);
@@ -435,6 +436,21 @@
   /* ------------------------------------------------------------------ fichiers, exemple, nouveau */
   function nomFichier(ext) { return ("Séparateur à graisses" + (P.affaire.projet ? " - " + P.affaire.projet : "") + ext).replace(/[\\/:*?"<>|]+/g, "_"); }
   function installer(p) { P = normaliser(p); construireTableau(); remplir(); maj(); }
+  // Un fichier ouvert doit être un projet de cette calculette. Un fichier d'un autre outil (Eau froide...),
+  // d'une version plus récente ou sans aucune donnée du projet est refusé : le projet en cours reste en place.
+  const SECTIONS = ["etablissement", "appareils", "mesure", "conditions", "controle", "installation", "affaire"];
+  function projetDuFichier(texte) {
+    let d;
+    try { d = JSON.parse(texte); } catch (e) { throw new Error("ce n'est pas un fichier JSON lisible."); }
+    if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("ce n'est pas un projet de la Calculette Bac à graisse.");
+    const [nomFormat, versionFormat] = [IA.FORMAT.replace(/ \d+$/, ""), Number(IA.FORMAT.split(" ").pop())];
+    if (d.format != null) {
+      const m = String(d.format).match(/^(.+) (\d+)$/);
+      if (!m || m[1] !== nomFormat) throw new Error(`ce fichier vient d'un autre outil (format "${d.format}").`);
+      if (Number(m[2]) > versionFormat) throw new Error(`il vient d'une version plus récente de la calculette (format "${d.format}").`);
+    } else if (!SECTIONS.some(k => d[k] && typeof d[k] === "object")) throw new Error("ce n'est pas un projet de la Calculette Bac à graisse.");
+    return d;
+  }
   function brancherFichiers() {
     $("bEnregistrer").addEventListener("click", () => {
       const a = document.createElement("a");
@@ -445,8 +461,8 @@
     $("bOuvrir").addEventListener("click", () => $("fichier").click());
     $("fichier").addEventListener("change", async () => {
       const f = $("fichier").files[0]; if (!f) return;
-      try { installer(JSON.parse(await f.text())); message("Projet ouvert."); }
-      catch (e) { message("Fichier illisible : " + e.message); }
+      try { installer(projetDuFichier(await f.text())); message("Projet ouvert."); }
+      catch (e) { message(`${f.name} non ouvert : ${e.message} Le projet en cours est gardé.`); }
       $("fichier").value = "";
     });
     $("bExemple").addEventListener("click", () => { installer(IA.exemple()); message("Exemple chargé : restaurant d'entreprise de 1 200 repas (annexe C)."); });

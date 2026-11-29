@@ -2,6 +2,14 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-29 (enregistrer et ouvrir un fichier)
+- Demande de Marius : faire les essais d'enregistrement en fichier puis de réouverture.
+- Aller-retour essayé dans la page servie en local sur quatre projets (exemple ; boucherie avec taille imposée, offre de deux séparateurs, facteurs choisis à la main, implantation extérieure et renseignements de l'affaire ; hôpital avec débit mesuré de 30 l/s, trois séparateurs en parallèle, débit du fabricant et autre équipement ; projet vide) : projet, résultat, champs de l'écran et sauvegarde du navigateur identiques après réouverture. Vrai clic sur Enregistrer : fichier écrit par le navigateur, contenu juste, rouvert à l'identique. Seule la fenêtre de choix de fichier du système n'a pas été pilotée (le fichier est passé au champ par script, même chemin ensuite).
+- Défaut trouvé et corrigé : tout fichier JSON était accepté avec "Projet ouvert.", même un projet de l'Eau froide, un fichier vide ou d'un format inconnu, et remplaçait le projet en cours et sa sauvegarde par un projet vide. `projetDuFichier` (dans `src/bac.js`) refuse maintenant un JSON illisible, ce qui n'est pas un objet, un format d'un autre outil ou d'une version plus récente, et un fichier sans format ni aucune section du projet ; le message nomme le fichier et dit que le projet en cours est gardé. `normaliser` ignore une section qui n'est pas un objet. Sept cas de fichiers faux essayés : tous refusés, projet et sauvegarde gardés.
+- Corrigé en passant : le texte du contrôle d'une offre de plusieurs séparateurs disait "TN 3 × 15 proposée", il dit "3 × TN 15 proposés : insuffisants" (`src/en1825.js`, test ajouté). Scripts `en1825.js` et `bac.js` passés en `?v=3`. Tests : 17 et 9 passés.
+- Constaté : un nombre écrit en texte dans un fichier ("500") est bien lu par le moteur ; rien à changer.
+- Reste à faire : pousser ces corrections (`dev` puis `main`) avec l'accord de Marius et revérifier en ligne ; essayer la calculette sur une vraie affaire ; relire la note.
+
 ## 2026-11-29 (mise en ligne)
 - À la demande de Marius ("Crée-le, toi", puis "Oui, pousse") : dépôt public `mamalric/calculette-bac-a-graisse` créé par `gh` (compte `mamalric`, déjà actif), seul, avec sa description ; `main` et `dev` poussées ; GitHub Pages activé depuis `main`, à la racine, quatre minutes après le push, pour espacer les étapes (précaution tirée de l'incident du 2026-11-28 de l'Eau froide). Le compte était de nouveau visible du public avant la création (profil, Hub et Eau froide en ligne).
 - Vérifié en ligne sur https://mamalric.github.io/calculette-bac-a-graisse/ : tous les fichiers répondent (page, scripts, favicons, aperçu, `llms.txt`, `b27-outil.json`) ; exemple chargé par `B27.charger` : TN 7, Qs 4,17 l/s, comme en local ; note produite (sommaire complet) ; console vide ; pas de défilement horizontal.
