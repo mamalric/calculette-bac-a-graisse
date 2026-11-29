@@ -1,0 +1,719 @@
+{
+ "convention": "b27-outil 1",
+ "id": "calculette-bac-a-graisse",
+ "nom": "Calculette Bac à graisse",
+ "version": "1",
+ "url": "https://mamalric.github.io/calculette-bac-a-graisse/",
+ "description": "Taille nominale d'un séparateur à graisses (bac à graisse) de cuisine professionnelle, de restauration collective ou de préparation de viande selon la NF EN 1825-2 (novembre 2002), § 6 et annexe A ; volumes du débourbeur et du stockage des graisses, diamètres minimaux selon la NF EN 1825-1 (décembre 2004) ; prescriptions d'installation (§ 7) et contrôle d'une taille proposée ou imposée.",
+ "avertissement": "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. La collectivité peut imposer sa propre méthode dans son règlement d'assainissement (NF EN 1825-2, § 6.1).",
+ "pages": [
+  {
+   "url": "https://mamalric.github.io/calculette-bac-a-graisse/",
+   "titre": "Séparateur à graisses",
+   "api": "window.B27",
+   "webmcp": true
+  }
+ ],
+ "moteurs": [
+  {
+   "fichier": "src/api_ia.js",
+   "global": "B27_IA",
+   "node": "require('./src/api_ia.js')",
+   "role": "outils, schémas, calcul et résumé"
+  },
+  {
+   "fichier": "src/en1825.js",
+   "global": "EN1825",
+   "node": "require('./src/en1825.js')",
+   "role": "moteur NF EN 1825-2 et NF EN 1825-1"
+  }
+ ],
+ "mcp": {
+  "transport": "stdio",
+  "commande": "node src/mcp_serveur.js",
+  "versions": [
+   "2026-07-28",
+   "2025-11-25"
+  ]
+ },
+ "outils": [
+  {
+   "name": "bac_graisse_catalogue",
+   "title": "Catalogue des équipements et des établissements",
+   "description": "Rend les équipements de cuisine (numéro m, débit q et facteur Z(n) des tableaux A.1 et A.2), les types d'établissement (eau par repas et pic de débit, tableaux A.3 à A.5), les tailles recommandées, les facteurs et les minimums de la NF EN 1825-1. À lire avant de saisir un projet.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "bac_graisse_exemple",
+   "title": "Exemple de projet",
+   "description": "Rend un projet complet (restaurant d'entreprise de 1 200 repas, avec ses équipements : exemples 1 et 6 de l'annexe C de la NF EN 1825-2) au format attendu par bac_graisse_calculer : modèle à recopier.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "bac_graisse_calculer",
+   "title": "Calculer la taille d'un séparateur à graisses (NF EN 1825-2)",
+   "description": "Calcule le débit de pointe Qs (type d'établissement, équipements ou mesure, le plus fort étant retenu), la taille nominale TN = Qs × ft × fd × fr et la taille recommandée immédiatement supérieure (NF EN 1825-2, § 6), le volume du débourbeur, le stockage des graisses et le DN minimal (NF EN 1825-1), les prescriptions d'installation, et contrôle une taille imposée ou proposée. Rend conforme, verdict, alertes citées, hypothèses et completions. Ne modifie rien.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "projet"
+    ],
+    "properties": {
+     "projet": {
+      "type": "object",
+      "description": "Projet de séparateur à graisses. Au moins une méthode de débit active (etablissement, appareils ou mesure) ; avec plusieurs, le plus fort des débits est retenu (NF EN 1825-2, § 6.2.1).",
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'opération (facultatif)."
+       },
+       "etablissement": {
+        "type": "object",
+        "description": "Débit d'après le type d'établissement, annexe A.2 : Qs = V × F / (3 600 × t).",
+        "properties": {
+         "actif": {
+          "type": "boolean",
+          "description": "Méthode prise en compte."
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "hotel",
+           "restaurant",
+           "hopital",
+           "cuisine24h",
+           "cantine",
+           "viande"
+          ],
+          "description": "hotel (100 l par repas, F 5), restaurant (50 l, F 8,5), hopital (20 l, F 13), cuisine24h (cuisine professionnelle 24 h sur 24 : 10 l, F 22), cantine (cantine d'usine et de bureau : 5 l, F 20), viande (préparation de viande, boucherie : tableaux A.4 et A.5). Tableaux A.3 et A.5."
+         },
+         "repas": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Nombre de repas par jour M (sauf viande)."
+         },
+         "heures": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Durée moyenne de fonctionnement par jour t, en heures (de 0 à 24)."
+         },
+         "volumeJour": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Volume d'eaux usées mesuré par jour V, en litres : remplace le calcul M × Vm (annexe A.2.2.1). Facultatif."
+         },
+         "gvSemaine": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : gros bétail traité par semaine, en GV (1 GV = 1 vache ou 2,5 porcs) ; fixe la classe du tableau A.4 (5, 10 ou 40 GV au plus)."
+         },
+         "joursSemaine": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : jours de production par semaine (5 par défaut, comme l'exemple 10 de l'annexe C)."
+         },
+         "viandeJour": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : produits à base de viande par jour Mp, en kg ; à défaut 100 kg par GV."
+         },
+         "volumeSupplementaire": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : volume d'eaux usées supplémentaire par jour (vente, snack, services), en litres, à ajouter (annexe A.2.2.2)."
+         }
+        }
+       },
+       "appareils": {
+        "type": "object",
+        "description": "Débit d'après les équipements, annexe A.1 : Qs = somme de n × q × Z(n) par type d'équipement.",
+        "properties": {
+         "actif": {
+          "type": "boolean"
+         },
+         "lignes": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "m": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Numéro de l'équipement dans les tableaux A.1 et A.2 (1 à 17, voir bac_graisse_catalogue). Absent pour un autre équipement."
+            },
+            "n": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Nombre d'éléments de ce type."
+            },
+            "q": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Débit du fabricant en l/s, s'il diffère du tableau (note de l'annexe A.1) ; obligatoire pour un autre équipement."
+            },
+            "z": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Autre équipement seulement : facteur de fréquence Z donné par le fabricant ou par des essais."
+            },
+            "nom": {
+             "type": "string",
+             "description": "Autre équipement seulement : son nom."
+            }
+           }
+          }
+         }
+        }
+       },
+       "mesure": {
+        "type": "object",
+        "description": "Débit maximum mesuré (§ 6.2.1 a).",
+        "properties": {
+         "actif": {
+          "type": "boolean"
+         },
+         "qs": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Débit maximum en l/s."
+         }
+        }
+       },
+       "conditions": {
+        "type": "object",
+        "description": "Facteurs du § 6.2.",
+        "properties": {
+         "chaud": {
+          "type": "boolean",
+          "description": "Eaux à plus de 60 °C à l'entrée, toujours ou occasionnellement : ft = 1,3 (tableau 1) ; sinon 1,0."
+         },
+         "densite": {
+          "type": "string",
+          "enum": [
+           "cuisine",
+           "dense",
+           "autre"
+          ],
+          "description": "cuisine : fd = 1,0 (cuisines, abattoirs, viande, poisson) ; dense : graisse de plus de 0,94 g/cm³, fd = 1,5 ; autre : valeur fd lue sur la figure 1 (§ 6.2.3)."
+         },
+         "fd": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Facteur de densité lu sur la figure 1 quand densite = autre."
+         },
+         "detergents": {
+          "type": "string",
+          "enum": [
+           "jamais",
+           "oui",
+           "special"
+          ],
+          "description": "Détergents et produits de rinçage (tableau 2) : jamais, fr = 1,0 ; oui (occasionnellement ou toujours), 1,3 ; special (hôpitaux par exemple), au moins 1,5."
+         },
+         "fr": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Cas spécial : valeur de fr, au moins 1,5."
+         },
+         "emulsions": {
+          "type": "boolean",
+          "description": "Graisses en grande partie émulsionnées (laiterie, fromagerie, poisson, vente avec lave-vaisselle seul) : alerte du § 4."
+         },
+         "debourbeurRenforce": {
+          "type": "boolean",
+          "description": "Débourbeur de 200 × TN litres recommandé (abattoirs, préparation de viande, § 6.4) ; vrai d'office pour le type viande."
+         }
+        }
+       },
+       "controle": {
+        "type": "object",
+        "description": "Tailles à contrôler (VISA).",
+        "properties": {
+         "tnImposee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Taille nominale imposée par la collectivité (règlement d'assainissement)."
+         },
+         "tnProposee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Taille nominale proposée par l'entreprise ou le fabricant."
+         },
+         "nombreProposes": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Nombre de séparateurs proposés en parallèle (1 par défaut)."
+         },
+         "debourbeurPropose": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Volume du débourbeur proposé, en litres."
+         }
+        }
+       },
+       "installation": {
+        "type": "object",
+        "description": "Raccordement (§ 7.3 et 7.4).",
+        "properties": {
+         "implantation": {
+          "type": "string",
+          "enum": [
+           "interieur",
+           "exterieur"
+          ],
+          "description": "Dans le bâtiment (couvercles étanches aux odeurs) ou à l'extérieur."
+         },
+         "longueurAmenee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Longueur de la canalisation d'amenée en pente, en m (dénivelé à 2 %)."
+         },
+         "dnAmenee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "DN de la canalisation d'amenée ; à défaut le DN minimal du séparateur."
+         },
+         "distanceEvent": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Distance de l'évent le plus proche en amont du séparateur, en m (plus de 10 m : ventilation supplémentaire)."
+         }
+        }
+       },
+       "affaire": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        },
+        "description": "Champs de la page de garde de la note (projet, lieu, phase, numero, reference, date, indice, moa, archi, etabli, verifie...)."
+       }
+      }
+     }
+    }
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "bac_graisse_lire",
+   "title": "Lire le projet de la page",
+   "description": "Rend le projet affiché dans la page (celui que l'utilisateur a saisi) et le résumé de son calcul.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "bac_graisse_charger",
+   "title": "Charger un projet dans la page",
+   "description": "Remplace le projet de la page par celui donné, recalcule et rend le résumé. Le projet remplacé reste récupérable par bac_graisse_restaurer.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "projet"
+    ],
+    "properties": {
+     "projet": {
+      "type": "object",
+      "description": "Projet de séparateur à graisses. Au moins une méthode de débit active (etablissement, appareils ou mesure) ; avec plusieurs, le plus fort des débits est retenu (NF EN 1825-2, § 6.2.1).",
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'opération (facultatif)."
+       },
+       "etablissement": {
+        "type": "object",
+        "description": "Débit d'après le type d'établissement, annexe A.2 : Qs = V × F / (3 600 × t).",
+        "properties": {
+         "actif": {
+          "type": "boolean",
+          "description": "Méthode prise en compte."
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "hotel",
+           "restaurant",
+           "hopital",
+           "cuisine24h",
+           "cantine",
+           "viande"
+          ],
+          "description": "hotel (100 l par repas, F 5), restaurant (50 l, F 8,5), hopital (20 l, F 13), cuisine24h (cuisine professionnelle 24 h sur 24 : 10 l, F 22), cantine (cantine d'usine et de bureau : 5 l, F 20), viande (préparation de viande, boucherie : tableaux A.4 et A.5). Tableaux A.3 et A.5."
+         },
+         "repas": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Nombre de repas par jour M (sauf viande)."
+         },
+         "heures": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Durée moyenne de fonctionnement par jour t, en heures (de 0 à 24)."
+         },
+         "volumeJour": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Volume d'eaux usées mesuré par jour V, en litres : remplace le calcul M × Vm (annexe A.2.2.1). Facultatif."
+         },
+         "gvSemaine": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : gros bétail traité par semaine, en GV (1 GV = 1 vache ou 2,5 porcs) ; fixe la classe du tableau A.4 (5, 10 ou 40 GV au plus)."
+         },
+         "joursSemaine": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : jours de production par semaine (5 par défaut, comme l'exemple 10 de l'annexe C)."
+         },
+         "viandeJour": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : produits à base de viande par jour Mp, en kg ; à défaut 100 kg par GV."
+         },
+         "volumeSupplementaire": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Viande : volume d'eaux usées supplémentaire par jour (vente, snack, services), en litres, à ajouter (annexe A.2.2.2)."
+         }
+        }
+       },
+       "appareils": {
+        "type": "object",
+        "description": "Débit d'après les équipements, annexe A.1 : Qs = somme de n × q × Z(n) par type d'équipement.",
+        "properties": {
+         "actif": {
+          "type": "boolean"
+         },
+         "lignes": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "m": {
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Numéro de l'équipement dans les tableaux A.1 et A.2 (1 à 17, voir bac_graisse_catalogue). Absent pour un autre équipement."
+            },
+            "n": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Nombre d'éléments de ce type."
+            },
+            "q": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Débit du fabricant en l/s, s'il diffère du tableau (note de l'annexe A.1) ; obligatoire pour un autre équipement."
+            },
+            "z": {
+             "type": [
+              "number",
+              "null"
+             ],
+             "description": "Autre équipement seulement : facteur de fréquence Z donné par le fabricant ou par des essais."
+            },
+            "nom": {
+             "type": "string",
+             "description": "Autre équipement seulement : son nom."
+            }
+           }
+          }
+         }
+        }
+       },
+       "mesure": {
+        "type": "object",
+        "description": "Débit maximum mesuré (§ 6.2.1 a).",
+        "properties": {
+         "actif": {
+          "type": "boolean"
+         },
+         "qs": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Débit maximum en l/s."
+         }
+        }
+       },
+       "conditions": {
+        "type": "object",
+        "description": "Facteurs du § 6.2.",
+        "properties": {
+         "chaud": {
+          "type": "boolean",
+          "description": "Eaux à plus de 60 °C à l'entrée, toujours ou occasionnellement : ft = 1,3 (tableau 1) ; sinon 1,0."
+         },
+         "densite": {
+          "type": "string",
+          "enum": [
+           "cuisine",
+           "dense",
+           "autre"
+          ],
+          "description": "cuisine : fd = 1,0 (cuisines, abattoirs, viande, poisson) ; dense : graisse de plus de 0,94 g/cm³, fd = 1,5 ; autre : valeur fd lue sur la figure 1 (§ 6.2.3)."
+         },
+         "fd": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Facteur de densité lu sur la figure 1 quand densite = autre."
+         },
+         "detergents": {
+          "type": "string",
+          "enum": [
+           "jamais",
+           "oui",
+           "special"
+          ],
+          "description": "Détergents et produits de rinçage (tableau 2) : jamais, fr = 1,0 ; oui (occasionnellement ou toujours), 1,3 ; special (hôpitaux par exemple), au moins 1,5."
+         },
+         "fr": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Cas spécial : valeur de fr, au moins 1,5."
+         },
+         "emulsions": {
+          "type": "boolean",
+          "description": "Graisses en grande partie émulsionnées (laiterie, fromagerie, poisson, vente avec lave-vaisselle seul) : alerte du § 4."
+         },
+         "debourbeurRenforce": {
+          "type": "boolean",
+          "description": "Débourbeur de 200 × TN litres recommandé (abattoirs, préparation de viande, § 6.4) ; vrai d'office pour le type viande."
+         }
+        }
+       },
+       "controle": {
+        "type": "object",
+        "description": "Tailles à contrôler (VISA).",
+        "properties": {
+         "tnImposee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Taille nominale imposée par la collectivité (règlement d'assainissement)."
+         },
+         "tnProposee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Taille nominale proposée par l'entreprise ou le fabricant."
+         },
+         "nombreProposes": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Nombre de séparateurs proposés en parallèle (1 par défaut)."
+         },
+         "debourbeurPropose": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Volume du débourbeur proposé, en litres."
+         }
+        }
+       },
+       "installation": {
+        "type": "object",
+        "description": "Raccordement (§ 7.3 et 7.4).",
+        "properties": {
+         "implantation": {
+          "type": "string",
+          "enum": [
+           "interieur",
+           "exterieur"
+          ],
+          "description": "Dans le bâtiment (couvercles étanches aux odeurs) ou à l'extérieur."
+         },
+         "longueurAmenee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Longueur de la canalisation d'amenée en pente, en m (dénivelé à 2 %)."
+         },
+         "dnAmenee": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "DN de la canalisation d'amenée ; à défaut le DN minimal du séparateur."
+         },
+         "distanceEvent": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Distance de l'évent le plus proche en amont du séparateur, en m (plus de 10 m : ventilation supplémentaire)."
+         }
+        }
+       },
+       "affaire": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        },
+        "description": "Champs de la page de garde de la note (projet, lieu, phase, numero, reference, date, indice, moa, archi, etabli, verifie...)."
+       }
+      }
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "bac_graisse_restaurer",
+   "title": "Restaurer le projet d'avant",
+   "description": "Remet dans la page le projet qu'avait remplacé le dernier bac_graisse_charger.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "bac_graisse_note",
+   "title": "Note de calcul du séparateur à graisses",
+   "description": "Produit la note de calcul à la charte B27 (page de garde, données, débit, taille, volumes, coupe cotée, installation, contrôle) pour le projet de la page, à imprimer en PDF depuis le navigateur. Option affaire : champs de la page de garde (projet, lieu, phase, numero, reference, date, indice, moa, moaAdresse, archi, archiAdresse, etabli, verifie). L'indice ne change qu'à une nouvelle diffusion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "affaire": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Champs de la page de garde à reprendre (ils restent enregistrés dans la page)."
+     },
+     "sortie": {
+      "type": "string",
+      "enum": [
+       "ouvrir",
+       "telecharger",
+       "html",
+       "resume"
+      ],
+      "default": "ouvrir",
+      "description": "ouvrir : nouvel onglet (fichier si le navigateur bloque la fenêtre) ; telecharger : fichier .html ; html : rend le HTML complet ; resume : titre, nom de fichier et sommaire seulement."
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}

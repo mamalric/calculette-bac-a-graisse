@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séparateur à graisses</title>
+<meta name="description" content="Taille nominale d'un séparateur à graisses (bac à graisse) selon la NF EN 1825-2 : débit de pointe par l'établissement ou par les équipements, facteurs, débourbeur, stockage des graisses, diamètres et installation, avec note de calcul B27.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Outils B27">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Séparateur à graisses">
+<meta property="og:description" content="Taille nominale d'un bac à graisse selon la NF EN 1825-2, volumes et raccordements selon la NF EN 1825-1, avec note de calcul.">
+<meta property="og:url" content="https://mamalric.github.io/calculette-bac-a-graisse/">
+<!-- Aperçu du lien (Teams, Outlook...) : image matricielle 1200 x 630, pictogramme au centre pour survivre au recadrage carré -->
+<meta property="og:image" content="https://mamalric.github.io/calculette-bac-a-graisse/apercu.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calculette Bac à graisse, un outil B27 : marmite">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Favicon : SVG pour les navigateurs récents, PNG et ICO pour les autres et pour les messageries.
+     Pictogramme cooking-pot de Lucide (licence ISC), comme la carte du Hub. Changer le numéro ?v= quand le dessin change. -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" href="favicon.ico?v=2" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="theme-color" content="#7da32f">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="Pilotage par une IA">
+<link rel="describedby" type="application/json" href="b27-outil.json">
+<link rel="stylesheet" href="src/style.css?v=2">
+<link rel="stylesheet" href="src/bac.css?v=2">
+<script>try{var t=localStorage.getItem('calculette_bag_theme');document.documentElement.dataset.theme=t||'light';}catch(e){}</script>
+</head>
+<body>
+
+<header>
+  <span class="logo" data-ico="cuisine" data-ico-taille="20"></span>
+  <div class="titre">
+    <h1>Séparateur à graisses</h1>
+    <span class="sub">Taille nominale selon la NF EN 1825-2 (novembre 2002), § 6 et annexe A ; volumes et diamètres selon la NF EN 1825-1 (décembre 2004)</span>
+  </div>
+  <span class="espace"></span>
+  <div class="actions noprint">
+    <button type="button" class="btn sec" id="bOuvrir" data-ico="ouvrir" title="Ouvrir un projet enregistré (.json)">Ouvrir</button>
+    <button type="button" class="btn sec" id="bEnregistrer" data-ico="telecharger" title="Enregistrer le projet dans un fichier .json">Enregistrer</button>
+    <button type="button" class="btn sec" id="btnSynthese" data-ico="copier" title="Synthèse en texte, à coller dans un mail, un CCTP ou un VISA">Synthèse</button>
+    <button type="button" class="btn sec" id="bNote" data-ico="imprimante" title="Ouvrir la note de calcul à la charte B27, à enregistrer en PDF">Note de calcul</button>
+    <input type="file" id="fichier" accept=".json,application/json" hidden>
+    <button type="button" class="bouton-icone" id="btnTheme" aria-label="Changer de thème"></button>
+    <button type="button" class="bouton-icone" id="btnApropos" data-ico="engrenage" aria-label="À propos et sources" title="À propos de l'outil"></button>
+  </div>
+  <nav class="onglets noprint" role="tablist" aria-label="Parties du calcul">
+    <button type="button" role="tab" id="tab-calcul" data-onglet="calcul" aria-controls="onglet-calcul" data-ico="bac">Dimensionnement</button>
+    <button type="button" role="tab" id="tab-affaire" data-onglet="affaire" aria-controls="onglet-affaire" data-ico="dossier">Affaire et note</button>
+    <span class="espace"></span>
+    <div class="resume" id="resume" aria-live="polite"></div>
+  </nav>
+</header>
+
+<div id="popAide" popover="auto" role="tooltip"></div>
+
+<dialog id="dlgApropos" class="modale noprint" aria-labelledby="dlgAproposTitre">
+  <div class="modale-tete">
+    <h2 id="dlgAproposTitre" data-ico="engrenage" data-ico-taille="15">À propos de l'outil</h2>
+    <span class="espace"></span>
+    <button type="button" class="bouton-icone" id="btnAproposFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps" id="aproposCorps"></div>
+</dialog>
+
+<dialog id="dlgSynthese" class="modale noprint" aria-labelledby="dlgSyntheseTitre">
+  <div class="modale-tete">
+    <h2 id="dlgSyntheseTitre" data-ico="copier" data-ico-taille="15">Synthèse du calcul</h2>
+    <span class="espace"></span>
+    <button type="button" class="btn petit" id="btnCopier" data-ico="copier">Copier</button>
+    <button type="button" class="bouton-icone" id="btnSyntheseFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps">
+    <textarea class="synthese" id="txtSynthese" readonly aria-label="Synthèse du calcul"></textarea>
+    <p class="hint">Texte brut, à coller dans un mail, un CCTP ou un VISA. Les valeurs suivent les saisies en cours.</p>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <!-- ===================== Dimensionnement ===================== -->
+  <section class="onglet" id="onglet-calcul" data-onglet="calcul" role="tabpanel" aria-labelledby="tab-calcul">
+    <div class="grille bac">
+      <div>
+        <div class="barre-projet noprint">
+          <input type="text" id="nomProjet" placeholder="Nom de l'opération" aria-label="Nom de l'opération">
+          <button type="button" class="btn sec petit" id="bExemple" data-ico="ampoule" title="Charger l'exemple : restaurant d'entreprise de 1 200 repas (annexe C de la norme)">Exemple</button>
+          <button type="button" class="btn sec petit" id="bNouveau" data-ico="nouveau" title="Repartir d'un projet vide">Nouveau</button>
+        </div>
+
+        <div class="panel methode" id="pEtab">
+          <h2 data-ico="immeuble">Débit d'après l'établissement<span class="droite"><label class="interrupteur"><input type="checkbox" id="actEtab"> pris en compte</label></span></h2>
+          <div class="body">
+            <div class="grid2">
+              <div class="fld pleine"><label for="eType" data-aide="type">Type d'établissement</label><select id="eType"></select></div>
+              <div class="fld si-repas"><label for="eRepas">Repas par jour</label><div class="ligne"><input id="eRepas" type="number" min="0" step="1"><span class="unite">repas</span></div></div>
+              <div class="fld si-viande"><label for="eGv" data-aide="gv">Gros bétail traité par semaine</label><div class="ligne"><input id="eGv" type="number" min="0" step="1"><span class="unite">GV</span></div></div>
+              <div class="fld"><label for="eHeures" data-aide="heures">Fonctionnement par jour</label><div class="ligne"><input id="eHeures" type="number" min="0" max="24" step="0.5"><span class="unite">h</span></div></div>
+              <div class="fld si-viande"><label for="eJours">Jours de production par semaine</label><div class="ligne"><input id="eJours" type="number" min="1" max="7" step="1"><span class="unite">j</span></div></div>
+              <div class="fld si-viande"><label for="eKg">Produits de viande par jour (facultatif)</label><div class="ligne"><input id="eKg" type="number" min="0" step="1" placeholder="100 kg par GV"><span class="unite">kg/j</span></div></div>
+              <div class="fld si-viande"><label for="eSupp" data-aide="supp">Eaux usées en plus (vente, snack)</label><div class="ligne"><input id="eSupp" type="number" min="0" step="10"><span class="unite">l/j</span></div></div>
+              <div class="fld"><label for="eVolume" data-aide="volume">Volume mesuré par jour (facultatif)</label><div class="ligne"><input id="eVolume" type="number" min="0" step="10"><span class="unite">l/j</span></div></div>
+            </div>
+            <p class="calcul-ligne" id="lEtab"></p>
+          </div>
+        </div>
+
+        <div class="panel methode" id="pApp">
+          <h2 data-ico="cuisine">Débit d'après les équipements<span class="droite"><label class="interrupteur"><input type="checkbox" id="actApp"> pris en compte</label></span></h2>
+          <div class="body">
+            <p class="hint haut">Équipements qui se déversent dans le séparateur (tableaux A.1 et A.2). Débit du fabricant à saisir s'il diffère de celui du tableau.<span data-aide="equipements"></span></p>
+            <div class="tableau"><table class="res equipements" id="tabApp"></table></div>
+            <button type="button" class="btn sec petit" id="bAutre" data-ico="plus">Autre équipement</button>
+            <p class="calcul-ligne" id="lApp"></p>
+          </div>
+        </div>
+
+        <div class="panel methode" id="pMes">
+          <h2 data-ico="jauge">Débit mesuré<span class="droite"><label class="interrupteur"><input type="checkbox" id="actMes"> pris en compte</label></span></h2>
+          <div class="body">
+            <div class="grid2"><div class="fld"><label for="mQs" data-aide="mesure">Débit maximum mesuré</label><div class="ligne"><input id="mQs" type="number" min="0" step="0.1"><span class="unite">l/s</span></div></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 data-ico="thermometre">Conditions des eaux</h2>
+          <div class="body">
+            <label class="case"><input type="checkbox" id="cChaud"><span>Eaux à plus de 60 °C à l'entrée, même de temps en temps <b class="fact" id="vFt"></b><span data-aide="ft"></span></span></label>
+            <div class="fld"><span class="intitule">Masse volumique des graisses <b class="fact" id="vFd"></b><span data-aide="fd"></span></span>
+              <div class="segments" role="group" aria-label="Facteur de densité" id="sFd">
+                <button type="button" data-v="cuisine">Cuisine, viande, poisson</button><button type="button" data-v="dense">Plus de 0,94 g/cm³</button><button type="button" data-v="autre">Lue sur la figure 1</button>
+              </div>
+              <div class="ligne si-fd" style="max-width:220px"><input id="cFd" type="number" min="0.3" max="1.5" step="0.05" aria-label="Facteur de densité"><span class="unite">fd</span></div>
+            </div>
+            <div class="fld" style="margin-top:12px"><span class="intitule">Détergents et produits de rinçage <b class="fact" id="vFr"></b><span data-aide="fr"></span></span>
+              <div class="segments" role="group" aria-label="Facteur détergents" id="sFr">
+                <button type="button" data-v="jamais">Jamais</button><button type="button" data-v="oui">De temps en temps ou toujours</button><button type="button" data-v="special">Cas spécial (hôpital...)</button>
+              </div>
+              <div class="ligne si-fr" style="max-width:220px"><input id="cFr" type="number" min="1.5" step="0.1" aria-label="Facteur détergents, cas spécial"><span class="unite">fr ≥ 1,5</span></div>
+            </div>
+            <hr class="sep">
+            <label class="case"><input type="checkbox" id="cRenforce"><span>Débourbeur renforcé, 200 litres par unité de taille (abattoir, préparation de viande)<span data-aide="debourbeur"></span></span></label>
+            <label class="case"><input type="checkbox" id="cEmulsions"><span>Graisses en grande partie émulsionnées (laiterie, fromagerie, poisson, vente avec lave-vaisselle seul)<span data-aide="emulsions"></span></span></label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 data-ico="tuyau">Installation</h2>
+          <div class="body">
+            <div class="fld"><span class="intitule">Implantation<span data-aide="implantation"></span></span>
+              <div class="segments" role="group" aria-label="Implantation" id="sImpl"><button type="button" data-v="interieur">Dans le bâtiment</button><button type="button" data-v="exterieur">À l'extérieur, enterré</button></div>
+            </div>
+            <div class="grid3" style="margin-top:12px">
+              <div class="fld"><label for="iLong" data-aide="amenee">Longueur de l'amenée en pente</label><div class="ligne"><input id="iLong" type="number" min="0" step="0.5"><span class="unite">m</span></div></div>
+              <div class="fld"><label for="iDn">DN de l'amenée</label><select id="iDn"></select></div>
+              <div class="fld"><label for="iEvent" data-aide="event">Évent le plus proche en amont</label><div class="ligne"><input id="iEvent" type="number" min="0" step="0.5"><span class="unite">m</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2 data-ico="succes">Taille à contrôler (VISA)</h2>
+          <div class="body grid2">
+            <div class="fld"><label for="kImp" data-aide="imposee">Taille imposée par la collectivité</label><div class="ligne"><input id="kImp" type="number" min="0" step="1"><span class="unite">TN</span></div></div>
+            <div class="fld"><label for="kProp" data-aide="proposee">Taille proposée par l'entreprise</label><div class="ligne"><input id="kProp" type="number" min="0" step="1"><span class="unite">TN</span></div></div>
+            <div class="fld"><label for="kNb">Séparateurs proposés en parallèle</label><div class="ligne"><input id="kNb" type="number" min="1" step="1"><span class="unite">u</span></div></div>
+            <div class="fld"><label for="kDeb">Débourbeur proposé</label><div class="ligne"><input id="kDeb" type="number" min="0" step="10"><span class="unite">l</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="colonne-resultat">
+        <div class="panel">
+          <h2 data-ico="bac">Résultat</h2>
+          <div class="body">
+            <div id="verdict"></div>
+            <div class="chiffres" id="chiffres"></div>
+            <figure class="coupe" id="coupe"></figure>
+            <ul class="alertes" id="alertes"></ul>
+            <div id="debits"></div>
+            <ul class="hyp" id="hypotheses"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== Affaire et note ===================== -->
+  <section class="onglet" id="onglet-affaire" data-onglet="affaire" role="tabpanel" aria-labelledby="tab-affaire" hidden>
+    <div class="grille">
+      <div>
+        <div class="panel">
+          <h2 data-ico="dossier">Affaire</h2>
+          <div class="body" id="formAffaire"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="imprimante">Note de calcul</h2>
+          <div class="body">
+            <p class="hint" style="margin-top:0">La note s'ouvre dans un nouvel onglet, à la charte B27 : page de garde, suivi des révisions, sommaire, données, débit, taille, volumes, coupe cotée, installation et contrôle. Ctrl + P pour l'enregistrer en PDF. L'indice ne change qu'à une nouvelle diffusion.</p>
+            <button type="button" class="btn" id="bNote2" data-ico="imprimante">Ouvrir la note de calcul</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div>Outil d'aide au dimensionnement à usage professionnel, qui ne remplace pas le jugement de l'ingénieur. La collectivité peut imposer sa propre méthode dans son règlement d'assainissement. Méthode et sources : rouage en haut à droite.</div>
+  <div class="noprint">Tout le calcul se fait dans le navigateur : rien n'est envoyé ni conservé ailleurs, hormis le dernier projet et le choix du thème, gardés dans ce navigateur.</div>
+  <div class="noprint">Pilotable par une IA (calcul, contrôle et note) : <a href="llms.txt">llms.txt</a>.</div>
+</footer>
+
+<script src="src/charte.js?v=2"></script>
+<script src="src/en1825.js?v=2"></script>
+<script src="src/api_ia.js?v=2"></script>
+<script src="src/coupe.js?v=2"></script>
+<script src="src/charte_b27.js?v=2"></script>
+<script src="src/note_b27.js?v=2"></script>
+<script src="src/bac.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+{
+ "format": "carte-projet 1",
+ "titre": "Calculette Bac à graisse : le parcours de l'utilisateur",
+ "sous_titre": [
+  "Version 1, validée le 2026-11-29",
+  "D'après la demande de Marius du 2026-11-29, la NF EN 1825-2 (novembre 2002) et la NF EN 1825-1 (décembre 2004). Codée et vérifiée dans le navigateur le 2026-11-29."
+ ],
+ "titre_pos": [
+  40.0,
+  25.0
+ ],
+ "legende": {
+  "x": 1080.0,
+  "y": 20.0,
+  "l": 700.0,
+  "h": 100.0
+ },
+ "zones": [
+  {
+   "id": "z1",
+   "titre": "Saisie : l'établissement et ses eaux grasses",
+   "x": 40.0,
+   "y": 140.0,
+   "l": 1740.0,
+   "h": 300.0
+  },
+  {
+   "id": "z2",
+   "titre": "Calcul : NF EN 1825-2, § 6 et annexe A, et NF EN 1825-1",
+   "x": 40.0,
+   "y": 480.0,
+   "l": 1740.0,
+   "h": 300.0
+  },
+  {
+   "id": "z3",
+   "titre": "Ce que l'outil rend",
+   "x": 40.0,
+   "y": 820.0,
+   "l": 1740.0,
+   "h": 180.0
+  },
+  {
+   "id": "zp",
+   "titre": "Mis de côté pour l'instant",
+   "x": 40.0,
+   "y": 1040.0,
+   "l": 850.0,
+   "h": 300.0
+  },
+  {
+   "id": "zq",
+   "titre": "Décisions du 2026-11-29",
+   "x": 930.0,
+   "y": 1040.0,
+   "l": 850.0,
+   "h": 300.0
+  }
+ ],
+ "tuiles": [
+  {
+   "id": "a0",
+   "x": 80.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Programme, cuisiniste",
+   "texte": [
+    "repas ou viande par jour, horaires, appareils"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a1",
+   "x": 380.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Débit par l'établissement",
+   "texte": [
+    "hôtel, restaurant, cantine... : repas, heures"
+   ],
+   "note": "annexe A.2, tableaux A.3 à A.5"
+  },
+  {
+   "id": "a2",
+   "x": 680.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Débit par les appareils",
+   "texte": [
+    "marmites, lave-vaisselle, bacs, robinets..."
+   ],
+   "note": "annexe A.1, tableaux A.1 et A.2"
+  },
+  {
+   "id": "a4",
+   "x": 980.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Conditions des eaux",
+   "texte": [
+    "plus de 60 °C, graisses denses, détergents"
+   ],
+   "note": "§ 6.2.2 à 6.2.4, tableaux 1 et 2"
+  },
+  {
+   "id": "a3",
+   "x": 1280.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Débit mesuré",
+   "texte": [
+    "saisi tel quel, en l/s"
+   ],
+   "note": "§ 6.2.1"
+  },
+  {
+   "id": "a5",
+   "x": 80.0,
+   "y": 320.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Collectivité, entreprise",
+   "texte": [
+    "règlement d'assainissement, offre, fiche produit"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a6",
+   "x": 380.0,
+   "y": 320.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Taille à contrôler",
+   "texte": [
+    "imposée ou proposée (VISA)"
+   ],
+   "note": "décision 3"
+  },
+  {
+   "id": "c1",
+   "x": 680.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Débit de pointe Qs",
+   "texte": [
+    "le plus fort des débits saisis"
+   ],
+   "note": "§ 6.2.1"
+  },
+  {
+   "id": "c2",
+   "x": 980.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Taille calculée",
+   "texte": [
+    "TN = Qs × ft × fd × fr"
+   ],
+   "note": "§ 6.1"
+  },
+  {
+   "id": "c3",
+   "x": 1280.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Taille retenue",
+   "texte": [
+    "1, 2, 4, 7, 10, 15, 20 ou 25"
+   ],
+   "note": "§ 6.1 ; en parallèle au-delà (§ 5)"
+  },
+  {
+   "id": "c5",
+   "x": 80.0,
+   "y": 660.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Installation",
+   "texte": [
+    "pente 2 %, longueur droite, ventilation, vidange"
+   ],
+   "note": "§ 7 et 8, décision 4"
+  },
+  {
+   "id": "c6",
+   "x": 980.0,
+   "y": 660.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Contrôles et alertes",
+   "texte": [
+    "taille à contrôler, cas hors norme (§ 4, 6.3)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c4",
+   "x": 1280.0,
+   "y": 660.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Volumes et diamètres",
+   "texte": [
+    "débourbeur 100 ou 200 TN, graisses, DN"
+   ],
+   "note": "§ 6.4 ; NF EN 1825-1, § 5.3, 5.5"
+  },
+  {
+   "id": "r1",
+   "x": 80.0,
+   "y": 880.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Résultat à l'écran",
+   "texte": [
+    "TN en grand, coupe du séparateur"
+   ],
+   "note": "décision 6"
+  },
+  {
+   "id": "r2",
+   "x": 380.0,
+   "y": 880.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Note de calcul B27",
+   "texte": [
+    "deux ou trois pages, en PDF"
+   ],
+   "note": "à relire par Marius"
+  },
+  {
+   "id": "r3",
+   "x": 680.0,
+   "y": 880.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Synthèse à copier",
+   "texte": [
+    "pour un mail, un CCTP, un VISA"
+   ],
+   "note": ""
+  },
+  {
+   "id": "r4",
+   "x": 980.0,
+   "y": 880.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "fait",
+   "titre": "Pilotage par une IA",
+   "texte": [
+    "b27-outil 1, préfixe bac_graisse_"
+   ],
+   "note": "window.B27, WebMCP, MCP, llms.txt"
+  },
+  {
+   "id": "r5",
+   "x": 1280.0,
+   "y": 880.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Enregistrer, ouvrir",
+   "texte": [
+    "fichier .json et navigateur"
+   ],
+   "note": "à essayer : fichier enregistré puis rouvert"
+  },
+  {
+   "id": "d1",
+   "x": 70.0,
+   "y": 1100.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Synoptique",
+   "texte": [
+    "outil court : une page, sans tracé"
+   ],
+   "note": ""
+  },
+  {
+   "id": "d2",
+   "x": 350.0,
+   "y": 1100.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Réseau d'évacuation",
+   "texte": [
+    "chutes et collecteurs : Calculette Eaux usées"
+   ],
+   "note": ""
+  },
+  {
+   "id": "d3",
+   "x": 630.0,
+   "y": 1100.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Autres séparateurs",
+   "texte": [
+    "fécules, hydrocarbures (NF EN 858)"
+   ],
+   "note": ""
+  },
+  {
+   "id": "d4",
+   "x": 70.0,
+   "y": 1220.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Choix d'un produit",
+   "texte": [
+    "aucun fabricant, charge sur la dalle"
+   ],
+   "note": ""
+  },
+  {
+   "id": "d5",
+   "x": 350.0,
+   "y": 1220.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Relevage",
+   "texte": [
+    "poste après le séparateur"
+   ],
+   "note": "§ 7.3"
+  }
+ ],
+ "textes": [
+  {
+   "id": "q1",
+   "x": 955.0,
+   "y": 1085.0,
+   "l": 800.0,
+   "h": 240.0,
+   "lignes": [
+    "1. Débit par l'établissement par défaut, par les appareils dès la liste du cuisiniste, le plus fort des deux s'ils sont saisis.",
+    "2. Boucheries et charcuteries comprises (viande par jour, tableaux A.4 et A.5).",
+    "3. Contrôle d'une taille imposée par la collectivité ou proposée par l'entreprise (VISA) : gardé.",
+    "4. Prescriptions d'installation dans la note, avec le dénivelé à 2 % et la longueur droite.",
+    "5. Hub : carte \"à venir\" posée en plomberie (marmite de Lucide) ; dépôt calculette-bac-a-graisse prêt, à pousser.",
+    "6. Coupe du séparateur de la Bible reprise à l'écran et dans la note, cotée avec les volumes.",
+    "Notation : TN (NF EN 1825-1), en rappelant NS des catalogues."
+   ],
+   "italique": false
+  }
+ ],
+ "liens": [
+  {
+   "de": "a0",
+   "vers": "a1",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a5",
+   "vers": "a6",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a1",
+   "vers": "c1",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     500.0,
+     300.0
+    ],
+    [
+     650.0,
+     300.0
+    ],
+    [
+     650.0,
+     460.0
+    ],
+    [
+     770.0,
+     460.0
+    ]
+   ]
+  },
+  {
+   "de": "a2",
+   "vers": "c1",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a3",
+   "vers": "c1",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     1400.0,
+     300.0
+    ],
+    [
+     950.0,
+     300.0
+    ],
+    [
+     950.0,
+     460.0
+    ],
+    [
+     830.0,
+     460.0
+    ]
+   ]
+  },
+  {
+   "de": "a4",
+   "vers": "c2",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c1",
+   "vers": "c2",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c2",
+   "vers": "c3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c3",
+   "vers": "c4",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c4",
+   "vers": "c6",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "a6",
+   "vers": "c6",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     500.0,
+     700.0
+    ]
+   ]
+  },
+  {
+   "de": "c5",
+   "vers": "r1",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     200.0,
+     800.0
+    ],
+    [
+     290.0,
+     800.0
+    ]
+   ]
+  },
+  {
+   "de": "c6",
+   "vers": "r2",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     1100.0,
+     800.0
+    ],
+    [
+     500.0,
+     800.0
+    ]
+   ]
+  },
+  {
+   "de": "r1",
+   "vers": "r2",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "r2",
+   "vers": "r3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  }
+ ]
+}

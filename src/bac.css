@@ -1,0 +1,47 @@
+/* Calculette Bac à graisse : compléments propres à cet outil. La charte commune des outils B27 reste dans style.css, copiée telle quelle de la Calculette Eau froide. */
+:root{--s-paroi:#d9ddd2;--s-hachure:#a7b097;--s-gaine:#eef1e9;--s-gaine-bord:#5f6a52;--s-air:#2f7f92;--s-chaud:#d9480f}
+[data-theme="dark"]{--s-paroi:#3a4231;--s-hachure:#59644c;--s-gaine:#2a3320;--s-gaine-bord:#7f8b70;--s-air:#9fd0e8;--s-chaud:#ff7a3d}
+
+.grille.bac{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+@media (min-width: 981px){ .colonne-resultat{position:sticky;top:calc(var(--haut-entete, 0px) + 14px);max-height:calc(100vh - var(--haut-entete, 0px) - 28px);overflow:auto;border-radius:var(--rayon)} .colonne-resultat .panel{margin-bottom:0} }
+@media (max-width: 980px){ .grille.bac{grid-template-columns:minmax(0,1fr)} }
+
+.barre-projet{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.barre-projet input{flex:1;min-width:180px;font-weight:600}
+
+.interrupteur{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--encre-2);cursor:pointer;font-weight:600}
+.panel.methode.inactif .body{opacity:.5}
+.panel.methode.inactif h2{color:var(--discret)}
+
+.calcul-ligne{margin:12px 0 0;font-size:13px;line-height:1.6;color:var(--encre-2);font-variant-numeric:tabular-nums}
+.calcul-ligne:empty{display:none}
+.calcul-ligne b{color:var(--primaire-encre)}
+.calcul-ligne.err{color:var(--haute)}
+.hint.haut{margin:0 0 10px}
+.fact{font-weight:700;color:var(--primaire-encre);margin-left:6px;font-variant-numeric:tabular-nums}
+.case > span{line-height:1.45}
+.segments + .ligne{margin-top:8px}
+
+table.equipements td{white-space:nowrap}
+table.equipements td.g{white-space:normal;text-align:left;min-width:180px}
+table.equipements tr.groupe td{background:var(--papier-2);color:var(--discret);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding-top:8px}
+table.equipements input[type=number].q{width:72px;padding:4px 6px;text-align:right}
+table.equipements input[type=number].q.fab{border-color:var(--moyenne);background-color:var(--moyenne-fond)}
+table.equipements input[type=text].nom{width:100%;min-width:140px;padding:4px 6px}
+table.equipements tr.actif td{color:var(--encre)}
+table.equipements tr:not(.actif):not(.groupe):not(.tot) td{color:var(--discret)}
+table.equipements tr.tot td{font-weight:700;background:var(--papier-2);color:var(--encre)}
+table.equipements .compteur input[type=number]{width:40px}
+#bAutre{margin-top:10px}
+
+.verdict .v-titre{font-size:26px}
+.verdict.attente .v-titre{font-size:16px}
+.chiffres{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.chiffre .val small{font-size:12px;font-weight:600;color:var(--discret);margin-left:3px}
+figure.coupe{margin:0 0 14px;border:1px solid var(--ligne-2);border-radius:var(--rayon-s);background:var(--papier);padding:6px}
+figure.coupe svg{display:block;width:100%;height:auto}
+.alertes li.info{background:var(--papier-2);border-color:var(--ligne);color:var(--encre-2)}
+.alertes li .ref{display:block;font-size:11.5px;opacity:.85;margin-top:2px}
+.alertes:empty{display:none}
+#debits table{margin-top:4px}
+#debits h3,.colonne-resultat h3{margin:14px 0 6px}

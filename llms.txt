@@ -1,0 +1,56 @@
+# Calculette Bac à graisse (outils B27)
+
+> Taille nominale d'un séparateur à graisses (bac à graisse) selon la NF EN 1825-2 (novembre 2002), § 6 et annexe A : débit de pointe par le type d'établissement, par les équipements raccordés ou mesuré, facteurs de température, de densité et de détergents ; débourbeur, stockage des graisses et diamètres minimaux selon la NF EN 1825-1 (décembre 2004) ; prescriptions d'installation (§ 7) et contrôle d'une taille proposée ou imposée. Un agent peut calculer, contrôler la conformité et produire la note de calcul : mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
+
+Base URL: https://mamalric.github.io/calculette-bac-a-graisse/
+
+Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. La collectivité peut imposer sa propre méthode dans son règlement d'assainissement (NF EN 1825-2, § 6.1). Rien n'est envoyé à un serveur : le calcul tourne dans le navigateur ou dans Node.
+
+## Trois façons de piloter
+
+1. Agent qui pilote un navigateur : ouvrir la page (`index.html`), puis en JavaScript `B27.outils()` pour la liste et `await B27.appeler(nom, entree)` pour lancer un outil. Raccourcis : `B27.exemple()`, `B27.calculer(projet)`, `B27.charger(projet)`, `B27.lire()`, `B27.restaurer()`, `B27.note({ sortie: "ouvrir" })`. Dans un navigateur qui propose WebMCP, les mêmes outils sont déclarés par `document.modelContext.registerTool`.
+2. Agent qui exécute du code : télécharger `src/api_ia.js` et `src/en1825.js` dans un même dossier, puis `node -e "const IA = require('./api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`. Fonctions : `IA.catalogue()`, `IA.exemple()`, `IA.calculer(projet)` qui rend `{ projet, resultat, resume }` (le résumé seul est à lire).
+3. Serveur MCP local (transport stdio, MCP 2026-07-28 et 2025-11-25) : copier le dépôt puis `claude mcp add bac-a-graisse -- node <dossier>/src/mcp_serveur.js`.
+
+## Outils
+
+- `bac_graisse_catalogue` : équipements (numéro m, débit q et facteur Z(n) des tableaux A.1 et A.2), types d'établissement (eau par repas, pic de débit, tableaux A.3 à A.5), tailles recommandées, facteurs, minimums de la NF EN 1825-1.
+- `bac_graisse_exemple` : un projet complet au bon format (restaurant d'entreprise de 1 200 repas avec ses équipements, exemples 1 et 6 de l'annexe C), à recopier.
+- `bac_graisse_calculer { projet }` : débit de pointe, taille calculée et taille retenue, débourbeur, stockage des graisses, DN minimal, installation, contrôle d'une offre.
+- Dans la page seulement : `bac_graisse_lire`, `bac_graisse_charger { projet }`, `bac_graisse_restaurer`, `bac_graisse_note { affaire, sortie }`.
+
+Chaque calcul rend un résumé : `conforme`, `verdict`, valeurs en unités explicites (`qs_ls`, `tn_calculee`, `tn_retenue`, `debourbeur_min_l`, `stockage_graisses_min_l`, `dn_min_entree_sortie`...), `alertes` qui citent le paragraphe du texte, `hypotheses`, `erreurs` et `completions` (valeurs prises par défaut).
+
+## Format du projet
+
+Le schéma JSON complet de chaque champ est dans `b27-outil.json` (outil `bac_graisse_calculer`).
+
+- Méthodes de débit, au moins une active ; avec plusieurs, le plus fort des débits est retenu (§ 6.2.1) :
+  - `etablissement` : `type` (`hotel`, `restaurant`, `hopital`, `cuisine24h`, `cantine`, `viande`), `repas` par jour, `heures` de fonctionnement par jour ; pour `viande`, `gvSemaine` (gros bétail par semaine), `joursSemaine` (5 par défaut), `viandeJour` (kg, facultatif), `volumeSupplementaire` (l/j) ; `volumeJour` mesuré remplace le calcul du volume.
+  - `appareils.lignes` : `{ m, n }` avec m le numéro du catalogue (1 à 17) ; `q` du fabricant s'il diffère ; un équipement hors tableau : `{ nom, n, q, z }` sans `m`.
+  - `mesure.qs` : débit maximum mesuré en l/s.
+- `conditions` : `chaud` (plus de 60 °C, ft = 1,3), `densite` (`cuisine` 1,0, `dense` 1,5, `autre` avec `fd`), `detergents` (`jamais` 1,0, `oui` 1,3, `special` au moins 1,5 avec `fr`), `emulsions`, `debourbeurRenforce` (200 × TN litres, d'office pour `viande`).
+- `controle` : `tnImposee` (règlement d'assainissement), `tnProposee`, `nombreProposes`, `debourbeurPropose` (l).
+- `installation` : `implantation` (`interieur`, `exterieur`), `longueurAmenee` (m), `dnAmenee`, `distanceEvent` (m).
+
+## Déroulé type
+
+1. Lire `bac_graisse_catalogue` et `bac_graisse_exemple`.
+2. Décrire l'établissement (type, repas, heures) et, si la liste du cuisiniste est connue, les équipements ; demander à l'utilisateur la température des eaux et l'emploi de détergents.
+3. `bac_graisse_calculer`, corriger les erreurs, rapporter le verdict, les alertes et les completions.
+4. Note de calcul : dans la page, `bac_graisse_charger` puis `bac_graisse_note`. L'indice de la note ne change qu'à une nouvelle diffusion.
+
+## Règles pour l'agent
+
+- Ne jamais rendre une taille sans le verdict, les alertes et les valeurs prises par défaut.
+- Le type d'établissement, la température (ft) et les détergents (fr) sont des choix de l'ingénieur : les lui faire confirmer.
+- La taille est un minimum : le fabricant justifie la taille nominale de son produit (NF EN 1825-1, § 5.5.3).
+- `charger` remplace le projet saisi par l'utilisateur dans la page ; `restaurer` le remet.
+
+## Documents
+
+- [Description des outils](b27-outil.json): noms, rôles et schémas JSON des entrées, moteurs, serveur MCP
+- [Calculette](index.html): la page
+- [Module des outils](src/api_ia.js): schémas, calcul et résumé, page et Node
+- [Moteur NF EN 1825](src/en1825.js): valeurs relevées dans les textes, source rappelée sur chacune
+- [Serveur MCP](src/mcp_serveur.js): stdio, sans dépendance
