@@ -5,7 +5,8 @@
 ## 2026-11-29 (séparateurs en parallèle)
 - À la demande de Marius : pour plusieurs séparateurs en parallèle, le débourbeur (au moins 100 × DN, NF EN 1825-2, § 6.4 ; séparateurs de même taille en parallèle, § 5, relus) et le stockage des graisses valent pour chaque séparateur ; c'est maintenant écrit partout où ces volumes paraissent : chiffres clés ("Débourbeur par séparateur, au moins"), synthèse ("pour chacun des 2 séparateurs"), note (chiffres clés et conclusion "On retient 2 séparateurs à graisses de taille nominale 20 en parallèle, chacun avec..."), verdict pour un agent (et champ `note_volumes`), contrôle du débourbeur proposé (libellé du champ "Débourbeur proposé, par séparateur", alerte "pour chaque séparateur de TN 15"). Les valeurs ne changent pas. Accord corrigé : "2 × TN 20 proposés : conformes".
 - Test ajouté dans `tests/test_ia.js` (10 tests ; 17 pour le moteur). Vérifié dans la page servie en local : deux séparateurs (chiffres clés, alertes, synthèse, note) et un seul (textes inchangés), console vide. Scripts en `?v=4` (`en1825.js`, `api_ia.js`) et `?v=5` (`bac.js`).
-- Reste à faire : pousser (`dev` puis `main`) avec l'accord de Marius et revérifier en ligne ; essayer la calculette sur une vraie affaire ; relire la note.
+- Poussé avec l'accord de Marius (`dev` puis `main`, 19bd00f) et revérifié en ligne : deux séparateurs de TN 20 (verdict, `note_volumes`, chiffres clés, note, alerte du débourbeur proposé, libellé du champ) et l'exemple à un séparateur inchangé ; console vide.
+- Reste à faire : essayer la calculette sur une vraie affaire ; relire la note.
 
 ## 2026-11-29 (enregistrer et ouvrir un fichier)
 - Demande de Marius : faire les essais d'enregistrement en fichier puis de réouverture.
