@@ -3,15 +3,17 @@
    Ce fichier décrit les outils (nom, rôle, schéma JSON des entrées), complète un projet saisi par
    un agent (valeurs par défaut listées dans completions), lance le moteur et rend un résumé fait
    pour être lu par un agent : conformité, valeurs en unités explicites, alertes qui citent le texte.
-   Aucune dépendance, aucun accès au DOM hors de brancherPage et de l'action note : le même fichier
-   sert à la page (window.B27_IA, exposé en window.B27 et en WebMCP), au serveur MCP
-   (src/mcp_serveur.js), à la description publiée (b27-outil.json) et aux tests (Node). */
+   Sans dépendance ni accès au DOM : le même fichier sert à la page (window.B27_IA, exposé en
+   window.B27 et en WebMCP), au serveur MCP (src/mcp_serveur.js), à la description publiée
+   (b27-outil.json) et aux tests (Node). Actions de la page, window.B27, WebMCP et boucle du
+   serveur MCP : partie commune des outils B27 (src/pilotage_ia.js, chargée avant ce fichier). */
 (function (racine) {
   "use strict";
   const enNode = typeof module !== "undefined" && module.exports;
   const E = (racine && racine.EN1825) || (enNode ? require("./en1825.js") : null);
+  const C = (racine && racine.PILOTAGE_IA) || (enNode ? require("./pilotage_ia.js") : null);   // partie commune du pilotage par une IA
 
-  const CONVENTION = "b27-outil 1";
+  const CONVENTION = C.CONVENTION;
   const OUTIL = {
     id: "calculette-bac-a-graisse",
     nom: "Calculette Bac à graisse",
@@ -233,7 +235,7 @@
           sortie: { type: "string", enum: ["ouvrir", "telecharger", "html", "resume"], default: "ouvrir", description: "ouvrir : nouvel onglet (fichier si le navigateur bloque la fenêtre) ; telecharger : fichier .html ; html : rend le HTML complet ; resume : titre, nom de fichier et sommaire seulement." } } } }
     ];
   }
-  const publie = o => ({ name: o.name, title: o.title, description: o.description, inputSchema: o.inputSchema, lieu: o.lieu, annotations: { readOnlyHint: o.lecture, ...(o.lecture ? {} : { destructiveHint: false }), idempotentHint: true, openWorldHint: false } });
+  const publie = C.publie;   // forme publiée (b27-outil.json, tools/list), sans executer
 
   function description() {
     return {
@@ -241,6 +243,7 @@
       pages: [{ url: OUTIL.url, titre: "Séparateur à graisses", api: "window.B27", webmcp: true }],
       moteurs: [
         { fichier: "src/api_ia.js", global: "B27_IA", node: "require('./src/api_ia.js')", role: "outils, schémas, calcul et résumé" },
+        { fichier: "src/pilotage_ia.js", global: "PILOTAGE_IA", node: "require('./src/pilotage_ia.js')", role: "partie commune du pilotage par une IA des outils B27 (window.B27, WebMCP, serveur MCP)" },
         { fichier: "src/en1825.js", global: "EN1825", node: "require('./src/en1825.js')", role: "moteur NF EN 1825-2 et NF EN 1825-1" }
       ],
       mcp: { transport: "stdio", commande: "node src/mcp_serveur.js", versions: ["2026-07-28", "2025-11-25"] },
@@ -248,80 +251,21 @@
     };
   }
 
-  /* ------------------------------------------------------------------ actions de la page
-     page fournit : projet(), resultat(), installer(p), pret(), affaire(champs), note() (NoteB27), cle. */
-  function actionsPage(page) {
-    const AVANT = page.cle + "_avant_ia";
-    const courant = c => resumer(page.projet(), page.resultat(), c);
-    const garder = () => { try { localStorage.setItem(AVANT, JSON.stringify(page.projet())); } catch (e) { /* stockage indisponible */ } };
-    return {
-      lire: () => ({ projet: copie(page.projet()), resume: courant() }),
-      charger: ({ projet } = {}) => {
-        const c = completer(projet);
-        if (!c.projet || c.erreurs.length) return { ok: false, erreurs: c.erreurs, completions: c.ajouts };
-        garder();
-        page.installer(c.projet);
-        return { ok: true, resume: courant(c) };
-      },
-      restaurer: () => {
-        let p = null;
-        try { p = JSON.parse(localStorage.getItem(AVANT) || "null"); } catch (e) { p = null; }
-        if (!p || typeof p !== "object") return { ok: false, erreurs: ["Aucun projet à restaurer."] };
-        garder();
-        page.installer(p);
-        return { ok: true, resume: courant() };
-      },
-      note: (o = {}) => {
-        if (!page.pret()) return { ok: false, erreurs: ["Rien à mettre dans la note : le calcul n'aboutit pas (voir bac_graisse_lire)."] };
-        if (o.affaire && typeof o.affaire === "object") page.affaire(o.affaire);
-        const n = page.note(), html = n.html(), sortie = o.sortie || "ouvrir";
-        const fichier = ((n.numero ? "NDC " + n.numero + " - " : "") + n.titre + " - IND " + ((n.a && n.a.indice) || "0") + ".html").replace(/[\\/:*?"<>|]+/g, "_");
-        if (sortie === "ouvrir") n.ouvrir();
-        else if (sortie === "telecharger") {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = fichier;
-          a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        }
-        return { ok: true, sortie, titre: n.titre, fichier, octets: html.length, sommaire: (n.toc || []).map(t => t[2]), ...(sortie === "html" ? { html } : {}) };
-      }
-    };
-  }
-
   /* ------------------------------------------------------------------ dans la page
-     Pose window.B27 (même interface sur toutes les calculettes B27) et déclare les outils en
-     WebMCP quand le navigateur le propose (document.modelContext ou navigator.modelContext). */
+     Actions de la page (lire, charger, restaurer, note), window.B27 et WebMCP : partie commune
+     (src/pilotage_ia.js), sur un projet sans synoptique à disposer. La page fournit projet(),
+     resultat(), installer(p), pret(), affaire(champs), note() (NoteB27) et cle. */
+  function actionsPage(page) {
+    return C.actionsPage({ page, completer, resumer, cle: "projet",
+      messages: { noteVide: () => ["Rien à mettre dans la note : le calcul n'aboutit pas (voir bac_graisse_lire)."] } });
+  }
   function brancherPage(page) {
-    const actions = actionsPage(page);
-    const liste = [...outils(), ...outilsPage().map(o => ({ ...o, executer: actions[o.name.replace("bac_graisse_", "")] }))];
-    const parNom = Object.fromEntries(liste.map(o => [o.name, o]));
-    const appeler = async (nom, entree) => {
-      const o = parNom[nom];
-      if (!o) throw new Error(`Outil ${nom} inconnu ici. Outils de la page : ${liste.map(x => x.name).join(", ")}.`);
-      return o.executer(entree || {});
-    };
-    racine.B27 = {
-      convention: CONVENTION, outil: OUTIL,
+    return C.brancherPage({
+      outil: OUTIL, prefixe: "bac_graisse_", cle: "projet", decrire: description,
+      outils: outils(), outilsPage: outilsPage(), actions: actionsPage(page),
       aide: `Calculette pilotable : B27.outils() liste les outils, B27.appeler(nom, entree) en lance un ; raccourcis B27.exemple(), B27.calculer(projet), B27.charger(projet), B27.lire(), B27.restaurer(), B27.note(). Description complète : B27.decrire() ou ${OUTIL.url}b27-outil.json.`,
-      decrire: description,
-      outils: () => liste.map(publie),
-      appeler, catalogue, exemple,
-      calculer: projet => calculer(projet).resume,
-      lire: () => actions.lire({}),
-      charger: projet => actions.charger({ projet }),
-      restaurer: () => actions.restaurer({}),
-      note: options => actions.note(options || {})
-    };
-    const mc = (typeof document !== "undefined" && document.modelContext) || (typeof navigator !== "undefined" && navigator.modelContext);
-    let declares = 0;
-    if (mc && typeof mc.registerTool === "function") for (const o of liste) {
-      try {
-        mc.registerTool({ name: o.name, title: o.title, description: o.description, inputSchema: o.inputSchema,
-          annotations: { readOnlyHint: o.lecture }, execute: async entree => appeler(o.name, entree) });
-        declares++;
-      } catch (e) { /* outil déjà déclaré, ou interface différente : window.B27 reste disponible */ }
-    }
-    racine.B27.webmcp = declares;
-    return racine.B27;
+      raccourcis: { catalogue, exemple, calculer: projet => calculer(projet).resume }
+    });
   }
 
   const API = { CONVENTION, OUTIL, FORMAT, projetVide, exemple, schemaProjet, completer, resumer, calculer, catalogue, outils, outilsPage, publie, description, actionsPage, brancherPage };

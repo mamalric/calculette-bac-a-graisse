@@ -2,6 +2,12 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-12-13 (pilotage par une IA mis en commun)
+- Marius demande de brancher cette calculette sur la partie commune du pilotage par une IA, comme les six autres calculettes qui l'emploient depuis le 2026-11-29 (on attendait que le travail en cours sur ses fichiers soit commité).
+- `src/pilotage_ia.js` : copie identique de `_modele/_outils/pilotage-ia/pilotage_ia.js` (version du jour, dont le serveur MCP attend un outil asynchrone), chargée par la page avant `src/api_ia.js` et par Node. `src/api_ia.js` n'appelle plus que `actionsPage` et `brancherPage` de la partie commune ; ce qui dépend du calcul n'a pas changé. La partie commune travaille ici sur un projet (`cle: "projet"`), sans synoptique à disposer ; message propre gardé : note impossible quand le calcul n'aboutit pas.
+- `src/mcp_serveur.js` tient en quelques lignes (mêmes instructions), les tests prennent le client MCP commun et un test de plus compare la copie à la copie maîtresse ; `b27-outil.json` régénéré et `llms.txt` citent `src/pilotage_ia.js`. 11 tests du pilotage passés, ainsi que test_en1825.js.
+- Vérifié dans Edge sans fenêtre (page ouverte depuis le disque) : aucune erreur dans la console, `window.B27` complet, exemple chargé, lu, note produite, réseau ou projet d'avant restauré.
+
 ## 2026-11-29 (séparateurs en parallèle)
 - À la demande de Marius : pour plusieurs séparateurs en parallèle, le débourbeur (au moins 100 × DN, NF EN 1825-2, § 6.4 ; séparateurs de même taille en parallèle, § 5, relus) et le stockage des graisses valent pour chaque séparateur ; c'est maintenant écrit partout où ces volumes paraissent : chiffres clés ("Débourbeur par séparateur, au moins"), synthèse ("pour chacun des 2 séparateurs"), note (chiffres clés et conclusion "On retient 2 séparateurs à graisses de taille nominale 20 en parallèle, chacun avec..."), verdict pour un agent (et champ `note_volumes`), contrôle du débourbeur proposé (libellé du champ "Débourbeur proposé, par séparateur", alerte "pour chaque séparateur de TN 15"). Les valeurs ne changent pas. Accord corrigé : "2 × TN 20 proposés : conformes".
 - Test ajouté dans `tests/test_ia.js` (10 tests ; 17 pour le moteur). Vérifié dans la page servie en local : deux séparateurs (chiffres clés, alertes, synthèse, note) et un seul (textes inchangés), console vide. Scripts en `?v=4` (`en1825.js`, `api_ia.js`) et `?v=5` (`bac.js`).
