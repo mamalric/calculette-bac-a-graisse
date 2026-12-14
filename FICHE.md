@@ -5,7 +5,7 @@ type: application
 statut: actif
 pitch: Taille nominale d'un séparateur à graisses selon la NF EN 1825-2, volumes et raccordements, avec note de calcul B27.
 cree: 2026-11-29
-maj: 2026-11-29
+maj: 2026-12-14
 tags: [plomberie, eaux-usees, separateur-graisses, calculette, en-1825]
 stack: HTML + CSS + JS vanilla, une seule page, sans build (comme la Calculette Eau froide)
 lancer: double-clic sur start.bat (serveur local, port 8781) ou ouvrir index.html ; pour le panneau navigateur, serveur local de .claude/launch.json
