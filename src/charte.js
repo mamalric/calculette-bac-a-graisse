@@ -1,7 +1,10 @@
-/* Copie de src/charte.js de la Calculette Eau froide (clés de stockage et trois icônes propres à cet outil : bac, cuisine, thermometre).
-   Mécaniques communes des outils B27, reprises de la Gestion des eaux pluviales (Calculette AS) :
-   icônes data-ico, thème clair par défaut avec bascule mémorisée, onglets, bulles d'aide (i),
-   modales "À propos" et "Synthèse", message bref. Global CHARTE. */
+/* Mécaniques communes des outils B27 : icônes data-ico, thème clair par défaut avec bascule mémorisée,
+   onglets, bulles d'aide (i), modales "À propos" et "Synthèse", pastilles du résumé, message bref. Global CHARTE.
+   Copie maîtresse dans _modele/_outils/charte/ ; chaque outil en porte une copie identique, src/charte.js
+   (python copier.py <dossier>). Ne pas modifier une copie : modifier la maîtresse, puis recopier.
+   Les icônes propres à un outil s'ajoutent depuis son propre fichier, avant CHARTE.poserIcones() :
+   CHARTE.ajouterIcones({ nom: '<path d="..."/>' }) (tracés Lucide, grille de 24). La clé du thème est commune
+   à tous les outils B27 d'un même site (nom historique calculette_ef_theme) : le choix clair ou sombre les suit tous. */
 (function (racine) {
   "use strict";
   // Tracés Lucide (licence ISC) sur une grille de 24
@@ -41,9 +44,6 @@
     lune: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     livre: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
     base_donnees: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
-    bac: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M15 8v8"/><path d="M3 12h12"/><path d="M7 3v5"/><path d="M18 3v5"/>',
-    cuisine: '<path d="M2 12h20"/><path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="m4 8 16-4"/><path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8"/>',
-    thermometre: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
     historique: '<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/>'
   };
   const $ = id => document.getElementById(id);
@@ -53,6 +53,7 @@
     const t = taille || 16;
     return `<svg class="ico" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRACES[nom] || TRACES.info}</svg>`;
   }
+  function ajouterIcones(traces) { Object.assign(TRACES, traces || {}); }
   function poserIcones(racineDom) {
     (racineDom || document).querySelectorAll("[data-ico]").forEach(el => {
       if (el.dataset.icoPose) return;
@@ -62,7 +63,7 @@
   }
 
   // ----- Thème : clair par défaut, choix mémorisé dans le navigateur
-  const CLE_THEME = "calculette_bag_theme";
+  const CLE_THEME = "calculette_ef_theme";
   function appliquerTheme(t) {
     document.documentElement.dataset.theme = t;
     const b = $("btnTheme");
@@ -99,7 +100,7 @@
     fermerAide();
     if (auChangement) auChangement(id);
   }
-  let cleOnglet = "calculette_bag_onglet";
+  let cleOnglet = "calculette_ef_onglet";
   function initOnglets(cle, changement) {
     cleOnglet = cle; auChangement = changement || null;
     const barre = document.querySelector(".onglets");
@@ -232,5 +233,5 @@
   document.addEventListener("DOMContentLoaded", mesurerEntete);
   mesurerEntete();
 
-  racine.CHARTE = { ico, poserIcones, initTheme, initOnglets, montrerOnglet, initAide, poserAides, fermerAide, initModales, message, resume, esc };
+  racine.CHARTE = { ico, ajouterIcones, poserIcones, initTheme, initOnglets, montrerOnglet, initAide, poserAides, fermerAide, initModales, message, resume, esc };
 })(this);
