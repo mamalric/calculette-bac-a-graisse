@@ -6,7 +6,7 @@
   const E = EN1825, IA = B27_IA;
   const $ = id => document.getElementById(id);
   const CLE = "calculette_bag_projet";
-  const VERSION = { v: "1", date: "2026-11-29" };
+  const VERSION = { v: "2", date: "2026-12-14" };
 
   const nf = (x, d = 2) => x == null || !isFinite(x) ? "" : Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d });
   const nf2 = x => x == null || !isFinite(x) ? "" : Number(x).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -474,7 +474,8 @@
 
   /* ------------------------------------------------------------------ à propos */
   const APROPOS = {
-    versions: [{ v: VERSION.v, date: VERSION.date, titre: "Première version", texte: "Débit par l'établissement, par les équipements ou mesuré ; facteurs ft, fd, fr ; taille nominale, débourbeur, stockage des graisses, DN minimal ; installation ; contrôle d'une taille imposée ou proposée ; coupe cotée ; note de calcul B27 ; pilotage par une IA." }],
+    versions: [{ v: VERSION.v, date: VERSION.date, titre: "Boutons en icônes", texte: "En haut de la page, Ouvrir, Enregistrer, Synthèse et Note de calcul ne montrent plus que leur icône (le nom s'affiche au survol), le pilotage par une IA a sa propre icône, dont la couleur et la pastille disent l'état, et les boutons ne tournent plus au survol." },
+      { v: "1", date: "2026-11-29", titre: "Première version", texte: "Débit par l'établissement, par les équipements ou mesuré ; facteurs ft, fd, fr ; taille nominale, débourbeur, stockage des graisses, DN minimal ; installation ; contrôle d'une taille imposée ou proposée ; coupe cotée ; note de calcul B27 ; pilotage par une IA." }],
     outil: [["Textes", "NF EN 1825-2 (novembre 2002), NF EN 1825-1 (décembre 2004)"], ["Tests", "les dix exemples de l'annexe C de la NF EN 1825-2"]],
     methode: `<p><b>Débit de pointe Qs</b> (NF EN 1825-2, § 6.2.1) : par le type d'établissement (annexe A.2 : Qs = V × F / (3 600 × t), V = repas × eau par repas, ou viande traitée × eau par kg), par les équipements raccordés (annexe A.1 : Qs = Σ n × q × Z(n)) ou par une mesure. Quand plusieurs méthodes sont renseignées, la plus forte est retenue, comme le recommande la norme quand le choix est incertain.</p>
 <p><b>Taille nominale</b> (§ 6.1) : TN = Qs × ft × fd × fr, puis la taille recommandée immédiatement supérieure (1, 2, 4, 7, 10, 15, 20, 25 : NF EN 1825-1, § 4). Au-delà de 25, plusieurs séparateurs de même taille en parallèle (§ 5). Une taille imposée par la collectivité prime sur la méthode de la norme ; plus grande, elle est retenue ; plus petite, le calcul est gardé et l'écart signalé.</p>
